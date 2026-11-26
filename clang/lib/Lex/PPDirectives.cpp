@@ -2797,6 +2797,18 @@ Preprocessor::ImportAction Preprocessor::HandleHeaderIncludeOrImport(
   // position on the file where it will be included and after the expansions.
   if (IncludePos.isMacroID())
     IncludePos = SourceMgr.getExpansionRange(IncludePos).getEnd();
+
+  // #pragma clang unity_build: make every direct #include from the primary
+  // file (depth 1 only) appear as a top-level TU by passing an invalid
+  // IncludeLoc to createFileID. An invalid IncludeLoc is what the main file
+  // itself has, so SourceManager::isInMainFile() returns true for all source
+  // locations inside those included files. This causes file-scope analyses
+  // and warnings (e.g. -Wunused-variable, -Wunreachable-code) to fire for
+  // each included file as if it were compiled individually. Headers
+  // transitively included by those files are unaffected.
+  if (IsUnityBuild && IncludeMacroStack.empty())
+    IncludePos = SourceLocation();
+
   FileID FID = SourceMgr.createFileID(*File, IncludePos, FileCharacter);
   if (!FID.isValid()) {
     TheModuleLoader.HadFatalFailure = true;

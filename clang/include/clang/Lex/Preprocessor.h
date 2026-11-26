@@ -296,6 +296,10 @@ class Preprocessor {
   /// True if pragmas are enabled.
   bool PragmasEnabled : 1;
 
+  /// True if the primary file is a unity build file, set by
+  /// \#pragma clang unity_build.
+  bool IsUnityBuild : 1;
+
   /// True if the current build action is a preprocessing action.
   bool PreprocessedOutput : 1;
 
@@ -1322,6 +1326,10 @@ public:
 
   void setPragmasEnabled(bool Enabled) { PragmasEnabled = Enabled; }
   bool getPragmasEnabled() const { return PragmasEnabled; }
+
+  /// Accessors for the unity build flag set by \#pragma clang unity_build.
+  void setIsUnityBuild(bool Val) { IsUnityBuild = Val; }
+  bool getIsUnityBuild() const { return IsUnityBuild; }
 
   void SetSuppressIncludeNotFoundError(bool Suppress) {
     SuppressIncludeNotFoundError = Suppress;

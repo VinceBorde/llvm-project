@@ -2202,6 +2202,29 @@ struct PragmaSetPPStateHandler : PragmaHandler {
     PP.HandlePragmaSetPPState(Introducer, Tok);
   }
 };
+
+/// "\#pragma clang unity_build"
+///
+/// The syntax is
+/// \code
+///   #pragma clang unity_build
+/// \endcode
+///
+/// Marks the primary file as a unity build file. Every direct \#include from
+/// this file is treated as top-level translation unit content for analysis.
+struct PragmaUnityBuildHandler : public PragmaHandler {
+  PragmaUnityBuildHandler() : PragmaHandler("unity_build") {}
+
+  void HandlePragma(Preprocessor &PP, PragmaIntroducer Introducer,
+                    Token &Tok) override {
+    if (!PP.isInPrimaryFile()) {
+      PP.Diag(Tok, diag::warn_pragma_ignored);
+      return;
+    }
+    PP.setIsUnityBuild(true);
+    PP.CheckEndOfDirective("pragma");
+  }
+};
 } // namespace
 
 /// RegisterBuiltinPragmas - Install the standard preprocessor pragmas:
@@ -2234,6 +2257,7 @@ void Preprocessor::RegisterBuiltinPragmas() {
   AddPragmaHandler("clang", new PragmaRestrictExpansionHandler());
   AddPragmaHandler("clang", new PragmaFinalHandler());
   AddPragmaHandler("clang", new PragmaSetPPStateHandler());
+  AddPragmaHandler("clang", new PragmaUnityBuildHandler());
 
   // #pragma clang module ...
   auto *ModuleHandler = new PragmaNamespace("module");

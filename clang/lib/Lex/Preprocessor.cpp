@@ -118,6 +118,7 @@ Preprocessor::Preprocessor(const PreprocessorOptions &PPOpts,
   InMacroArgPreExpansion = false;
   NumCachedTokenLexers = 0;
   PragmasEnabled = true;
+  IsUnityBuild = false;
   ParsingIfOrElifDirective = false;
   PreprocessedOutput = false;
 
